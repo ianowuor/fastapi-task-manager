@@ -1,27 +1,51 @@
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, declarative_base
 import os
+import time
 
-# Load environment variables
+# Environment variables
 POSTGRES_USER = os.getenv("POSTGRES_USER", "postgres")
 POSTGRES_PASSWORD = os.getenv("POSTGRES_PASSWORD", "postgres")
 POSTGRES_DB = os.getenv("POSTGRES_DB", "taskdb")
-POSTGRES_HOST = os.getenv("POSTGRES_HOST", "db")  # match docker-compose service name
+POSTGRES_HOST = os.getenv("POSTGRES_HOST", "db")  # docker service name
 POSTGRES_PORT = os.getenv("POSTGRES_PORT", "5432")
 
-SQLALCHEMY_DATABASE_URL = f"postgresql://{POSTGRES_USER}:{POSTGRES_PASSWORD}@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
+DATABASE_URL = (
+    f"postgresql+psycopg2://{POSTGRES_USER}:{POSTGRES_PASSWORD}"
+    f"@{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
+)
 
-# Create engine
-engine = create_engine(SQLALCHEMY_DATABASE_URL)
+# Retry logic for DB startup
+MAX_RETRIES = 10
+RETRY_DELAY = 3
 
-# Create session factory
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+engine = None
+
+for attempt in range(MAX_RETRIES):
+    try:
+        engine = create_engine(DATABASE_URL)
+        connection = engine.connect()
+        connection.close()
+        print("Database connection successful")
+        break
+    except Exception as e:
+        print(f"⏳ Database not ready (attempt {attempt+1}/{MAX_RETRIES})...")
+        time.sleep(RETRY_DELAY)
+
+if engine is None:
+    raise Exception("Could not connect to the database.")
+
+# Session factory
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
 
 # Base class for models
 Base = declarative_base()
 
-# Dependency to get DB session
+# Dependency
 def get_db():
     db = SessionLocal()
     try:

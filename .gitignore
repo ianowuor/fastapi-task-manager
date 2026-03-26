@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+venv/
+.env/
+.env
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# MacOS
+.DS_Store
+
+# Environment variables
+.env
+
+# Docker
+docker-compose.override.yml
+
+# Database
+*.sqlite3
+
+# pytest
+.pytest_cache/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Mypy
+.mypy_cache/
+
+# Bytecode
+*.pyc
+
+# Temporary files
+*.swp
+*.swo

@@ -3,19 +3,26 @@ from datetime import datetime
 from typing import Optional
 
 
-class TaskCreate(BaseModel):
+class TaskBase(BaseModel):
     title: str
-    description: str
+    description: Optional[str] = None
     completed: bool = False
 
 
+class TaskCreate(TaskBase):
+    pass
 
-class TaskOut(BaseModel):
+
+class TaskUpdate(TaskBase):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    completed: Optional[bool] = None
+
+
+class TaskOut(TaskBase):
     id: int
-    title: str
-    description: str
-    completed: bool
-
+    owner_id: int
+    created_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True
